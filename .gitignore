@@ -1,0 +1,61 @@
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Private configuration
+config/user.json
+config/persona.txt
+
+# Personal memory and chat history
+memory/*
+!memory/__init__.py
+*.db
+*.sqlite
+*.sqlite3
+*.jsonl
+
+# AI models and weights
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+
+# Hugging Face cache
+.cache/
+
+# Experimental files
+test.py
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# IDE and editors
+.idea/
+.vscode/
+.zed/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build and distribution
+build/
+dist/
+*.egg-info/

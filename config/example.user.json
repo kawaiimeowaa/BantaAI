@@ -1,0 +1,13 @@
+{
+    "name": "User",
+    "age": 18,
+    "language": "English",
+    "interests": [
+        "Programming",
+        "Science",
+        "Technology"
+    ],
+    "philosophy": [
+        "Stoicism"
+    ]
+}
