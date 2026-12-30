@@ -1,0 +1,144 @@
+QWidget#sidebar {
+    background-color: #18171c;
+}
+
+QWidget#chat_area {
+    background-color: #101014;
+}
+
+QLabel#sidebar_title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #e6d9f5;
+}
+
+/* New Chat Button */
+QPushButton#new_chat_button {
+    background-color: #302638;
+    color: #e6d9f5;
+    font-size: 14px;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+QPushButton#new_chat_button:hover {
+    background-color: #44334f;
+}
+
+QPushButton#new_chat_button:pressed {
+}
+
+QLabel#conversation_title {
+    font-size: 13px;
+    color: #91899e;
+    font-weight: bold;
+}
+
+/* Settings Button */
+QPushButton#new_chat_button {
+    background-color: #302638;
+    color: #e6d9f5;
+    font-size: 14px;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+QPushButton#new_chat_button:hover {
+    background-color: #44334f;
+}
+
+QPushButton#new_chat_button:pressed {
+}
+
+/* Имя Банты*/
+QLabel#banta_name {
+    font-family: "Segoe UI";
+    font-size: 44px;
+    font-weight: 600;
+    color: #a78bca;
+}
+
+/* Описание Банты*/
+QLabel#banta_subtitle {
+    font-family: "Segoe UI";
+    font-size: 15px;
+    font-weight: 400;
+    font-style: normal;
+    color: #91899e;
+}
+
+
+/* Поле для ввода собщений */
+QPlainTextEdit#message_input {
+    background-color: transparent;
+    border: none;
+    border-radius: 0px;
+    color: #e6d9f5;
+    font-family: "Segoe UI";
+    font-size: 15px;
+    padding: 8px;
+    selection-background-color: #514458;
+}
+
+QPlainTextEdit#message_input:focus {
+    border: none;
+    outline: none;
+    background-color: transparent;
+}
+
+/* контейнер кнопки вовда*/
+QWidget#input_container {
+    background-color: #211e27;
+    border: 1px solid #39333f;
+    border-radius: 14px;
+}
+
+/* кнопка ввода */
+QPushButton#send_button {
+    background-color: #a78bca;
+    color: #101014;
+    border: none;
+    border-radius: 20px;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+QPushButton#send_button:hover {
+    background-color: #c4a7e7;
+}
+
+QPushButton#send_button:pressed {
+    background-color: #806398;
+}
+
+QLabel#user_message {
+    font-family: "Segoe UI";
+    font-size: 15px;
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: none;
+    background-color: #302638;
+    color: #e6d9f5;
+}
+
+QScrollArea#message_area {
+    background-color: #101014;
+    border: none;
+}
+
+QWidget#message_container {
+    background-color: #101014;
+}
+
+
+QLabel#assistant_message {
+    background-color: #211e27;
+    color: #e6d9f5;
+    font-family: "Segoe UI";
+    font-size: 15px;
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: none;
+}
