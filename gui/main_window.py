@@ -3,7 +3,7 @@ from pathlib import Path
 from PySide6.QtWidgets import QApplication, QMainWindow, QStackedWidget, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QPushButton
 from PySide6.QtGui import QPixmap, QPainter, QPainterPath
 from PySide6.QtCore import Qt, QEvent, QObject, QThread, Slot, Signal
-from PySide6.QtWidgets import QPlainTextEdit, QScrollArea
+from PySide6.QtWidgets import QPlainTextEdit, QScrollArea,  QSizePolicy
 from models.qwen_worker import QwenWorker
 
 class MainWindow(QMainWindow):
@@ -196,6 +196,7 @@ class MainWindow(QMainWindow):
         self.model_thread = QThread()
         self.model_worker = QwenWorker()
         self.model_worker.moveToThread(self.model_thread)
+        self.model_ready = False
 
         self.model_thread.started.connect(self.model_worker.load_model)
 
@@ -209,8 +210,16 @@ class MainWindow(QMainWindow):
         self.model_worker.response_ready.connect(self.on_response_ready) # передача ответа модели
         self.request_response.connect(self.model_worker.generate_response) # передача ответа юзера
         self.model_worker.error_occurred.connect(self.on_model_error) # ошибка
+        self.model_thread.finished.connect(self.model_worker.deleteLater) # остановка раб потока квена когда юзер закрывает Банту
+
+        # Запуск рабочего потока нейросети
+        self.model_thread.start()
 
     def send_message(self):
+
+        if not self.send_button.isEnabled():
+            return
+
         message  = self.message_input.toPlainText() # получение сообщение от юзера
 
         text = message.strip()
@@ -239,7 +248,7 @@ class MainWindow(QMainWindow):
     def add_message(self, text, role):
         message_label = QLabel(text)
         message_label.setWordWrap(True)
-        message_label.setMaximumWidth(600)
+        message_label.setMaximumWidth(800)
 
         if role == "user":
             message_label.setObjectName("user_message")
@@ -248,14 +257,29 @@ class MainWindow(QMainWindow):
             message_label.setObjectName("assistant_message")
             self.message_layout.addWidget(message_label, 0, Qt.AlignmentFlag.AlignLeft)
 
+        # Применяем стили перед расчётом размеров
+        message_label.ensurePolished()
+
+        # Ограничиваем ширину сообщения до 800 пикселей
+        width = min(message_label.sizeHint().width(), 800)
+
+        # Рассчитываем высоту с учётом переноса текста
+        height = message_label.heightForWidth(width)
+
+        # Устанавливаем размеры сообщения
+        message_label.setFixedSize(width, height)
+
     @Slot()
     def on_model_loaded(self):
+        self.model_ready = True
         self.send_button.setEnabled(True)
         self.message_input.setEnabled(True)
         self.message_input.setPlaceholderText("Ask Banta...")
 
     @Slot(str)
     def on_response_ready(self, response):
+        print("[Banta] Response:", response, flush=True)
+
         self.add_message(response, "assistant")
         self.send_button.setEnabled(True)
         self.message_input.setEnabled(True)
@@ -264,7 +288,13 @@ class MainWindow(QMainWindow):
     # вывод ошибки
     @Slot(str)
     def on_model_error(self, error):
+        print("[Banta] Error:", error, flush=True) # выведет ошибку в cmd
+
         self.message_input.setPlaceholderText("Error: " + error)
+
+        if self.model_ready:
+            self.send_button.setEnabled(True)
+            self.message_input.setEnabled(True)
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         if watched == self.message_input and event.type() == QEvent.Type.KeyPress:
@@ -274,6 +304,11 @@ class MainWindow(QMainWindow):
                     return True
 
         return super().eventFilter(watched, event)
+
+    def closeEvent(self, event):
+        self.model_thread.quit() # Запрашивает завершение потока
+        self.model_thread.wait() # Ожидает завершения потока
+        event.accept()           # Подтверждает закрытие потока(окна)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
