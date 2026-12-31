@@ -2,11 +2,13 @@ import sys
 from pathlib import Path
 from PySide6.QtWidgets import QApplication, QMainWindow, QStackedWidget, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QPushButton
 from PySide6.QtGui import QPixmap, QPainter, QPainterPath
-from PySide6.QtCore import Qt, QEvent, QObject, QThread
+from PySide6.QtCore import Qt, QEvent, QObject, QThread, Slot, Signal
 from PySide6.QtWidgets import QPlainTextEdit, QScrollArea
 from models.qwen_worker import QwenWorker
 
 class MainWindow(QMainWindow):
+    request_response = Signal(str)
+
     def __init__(self):
         super().__init__()
 
@@ -195,6 +197,19 @@ class MainWindow(QMainWindow):
         self.model_worker = QwenWorker()
         self.model_worker.moveToThread(self.model_thread)
 
+        self.model_thread.started.connect(self.model_worker.load_model)
+
+        # обработка успешной загрузки
+        self.send_button.setEnabled(False)
+        self.message_input.setEnabled(False)
+        self.message_input.setPlaceholderText("Loading Banta")
+
+        #подключаем сигналы
+        self.model_worker.model_loaded.connect(self.on_model_loaded) # модель загружена
+        self.model_worker.response_ready.connect(self.on_response_ready) # передача ответа модели
+        self.request_response.connect(self.model_worker.generate_response) # передача ответа юзера
+        self.model_worker.error_occurred.connect(self.on_model_error) # ошибка
+
     def send_message(self):
         message  = self.message_input.toPlainText() # получение сообщение от юзера
 
@@ -208,7 +223,11 @@ class MainWindow(QMainWindow):
 
         self.add_message(text, "user")
 
-        self.add_message("Привет! Рада тебя видеть!", "assistant")
+        self.request_response.emit(text)
+        self.send_button.setEnabled(False)
+        self.message_input.setEnabled(False)
+        self.message_input.setPlaceholderText("Banta is thinking...")
+
         self.message_input.clear() # очистка сообщений
 
 
@@ -228,6 +247,24 @@ class MainWindow(QMainWindow):
         elif role == "assistant":
             message_label.setObjectName("assistant_message")
             self.message_layout.addWidget(message_label, 0, Qt.AlignmentFlag.AlignLeft)
+
+    @Slot()
+    def on_model_loaded(self):
+        self.send_button.setEnabled(True)
+        self.message_input.setEnabled(True)
+        self.message_input.setPlaceholderText("Ask Banta...")
+
+    @Slot(str)
+    def on_response_ready(self, response):
+        self.add_message(response, "assistant")
+        self.send_button.setEnabled(True)
+        self.message_input.setEnabled(True)
+        self.message_input.setPlaceholderText("Ask Banta...")
+
+    # вывод ошибки
+    @Slot(str)
+    def on_model_error(self, error):
+        self.message_input.setPlaceholderText("Error: " + error)
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         if watched == self.message_input and event.type() == QEvent.Type.KeyPress:
