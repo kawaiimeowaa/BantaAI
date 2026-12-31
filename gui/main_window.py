@@ -2,8 +2,9 @@ import sys
 from pathlib import Path
 from PySide6.QtWidgets import QApplication, QMainWindow, QStackedWidget, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QPushButton
 from PySide6.QtGui import QPixmap, QPainter, QPainterPath
-from PySide6.QtCore import Qt, QEvent, QObject
+from PySide6.QtCore import Qt, QEvent, QObject, QThread
 from PySide6.QtWidgets import QPlainTextEdit, QScrollArea
+from models.qwen_worker import QwenWorker
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -188,6 +189,11 @@ class MainWindow(QMainWindow):
         self.settings_button = QPushButton("Settings")
         self.sidebar_layout.addWidget(self.settings_button)
         self.settings_button.setObjectName("settings_button")
+
+        # ===Создание рабочего потока нейросети
+        self.model_thread = QThread()
+        self.model_worker = QwenWorker()
+        self.model_worker.moveToThread(self.model_thread)
 
     def send_message(self):
         message  = self.message_input.toPlainText() # получение сообщение от юзера
