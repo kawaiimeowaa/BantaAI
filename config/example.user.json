@@ -1,13 +1,13 @@
 {
-    "name": "User",
+    "name": "Вася",
     "age": 18,
-    "language": "English",
+    "language": "Русский",
     "interests": [
-        "Programming",
-        "Science",
-        "Technology"
+        "Программирование",
+        "Наука",
+        "Искусственный интеллект"
     ],
     "philosophy": [
-        "Stoicism"
+        "Нигилизм"
     ]
 }
