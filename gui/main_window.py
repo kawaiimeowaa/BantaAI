@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 from PySide6.QtWidgets import QApplication, QMainWindow, QStackedWidget, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QPushButton
-from PySide6.QtGui import QPixmap, QPainter, QPainterPath
+from PySide6.QtGui import QPixmap, QPainter, QPainterPath, QIcon
 from PySide6.QtCore import Qt, QEvent, QObject, QThread, Slot, Signal
 from PySide6.QtWidgets import QPlainTextEdit, QScrollArea,  QSizePolicy
 from models.qwen_worker import QwenWorker
@@ -38,6 +38,12 @@ class MainWindow(QMainWindow):
         # тайтл сайдбара
         self.sidebar_title = QLabel("BantaAI")
         self.sidebar_layout.addWidget(self.sidebar_title) # добавляем заголовок
+
+        # Получаем путь к иконке чиби-Банты
+        icon_path = Path(__file__).resolve().parent.parent / "assets" / "chibi_banta.png"
+
+        # Ставим иконку
+        self.setWindowIcon(QIcon(str(icon_path)))
 
         # стилизация тайтла
         self.sidebar_title.setObjectName("sidebar_title")
